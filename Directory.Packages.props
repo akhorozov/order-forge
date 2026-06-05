@@ -1,0 +1,46 @@
+<Project>
+  <!--
+    Central Package Management -- all NuGet versions live here only.
+    Individual .csproj files must NOT include Version="" on PackageReference.
+    To add a package: add <PackageVersion> here, then <PackageReference> in the .csproj.
+  -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <!-- .NET Aspire 13.42 -->
+  <ItemGroup>
+    <PackageVersion Include="Aspire.Hosting.AppHost"                         Version="13.42.0" />
+    <PackageVersion Include="Aspire.Hosting.PostgreSQL"                      Version="13.42.0" />
+    <PackageVersion Include="Aspire.Hosting.Redis"                           Version="13.42.0" />
+    <PackageVersion Include="Aspire.Npgsql.EntityFrameworkCore.PostgreSQL"   Version="13.42.0" />
+    <PackageVersion Include="Aspire.StackExchange.Redis"                     Version="13.42.0" />
+  </ItemGroup>
+
+  <!-- Microsoft Extensions -->
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.AspNetCore.OpenApi"                   Version="10.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting"                   Version="10.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Http.Resilience"           Version="10.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.ServiceDiscovery"          Version="10.0.0" />
+  </ItemGroup>
+
+  <!-- OpenTelemetry 1.12 -->
+  <ItemGroup>
+    <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol"      Version="1.12.0" />
+    <PackageVersion Include="OpenTelemetry.Exporter.Prometheus.AspNetCore"      Version="1.12.0" />
+    <PackageVersion Include="OpenTelemetry.Extensions.Hosting"                  Version="1.12.0" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore"          Version="1.12.0" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.Http"                Version="1.12.0" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.Runtime"             Version="1.12.0" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.Process"             Version="1.12.0" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.EntityFrameworkCore" Version="1.12.0" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.StackExchangeRedis"  Version="1.12.0" />
+  </ItemGroup>
+
+  <!-- Third-party -->
+  <ItemGroup>
+    <PackageVersion Include="FluentValidation.AspNetCore"                    Version="11.4.0" />
+  </ItemGroup>
+
+</Project>

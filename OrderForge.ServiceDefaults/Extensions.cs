@@ -59,6 +59,7 @@ public static class Extensions
                         ["host.name"] = Environment.MachineName,
                     });
             })
+            // DP-30: Metrics
             .WithMetrics(metrics =>
             {
                 metrics
@@ -67,7 +68,9 @@ public static class Extensions
                     .AddRuntimeInstrumentation()
                     .AddProcessInstrumentation()
                     .AddMeter("OrderForge.ApiService")
-                    .AddMeter("OrderForge.WorkerService");
+                    .AddMeter("OrderForge.WorkerService")
+                    // Prometheus scrape endpoint for GET /metrics (SRS §5.1.2)
+                    .AddPrometheusExporter();
             })
             // DP-29: Distributed tracing
             .WithTracing(tracing =>
@@ -130,6 +133,9 @@ public static class Extensions
         {
             Predicate = _ => true
         });
+
+        // DP-30: Prometheus scrape endpoint -- internal only (SRS §5.1.2)
+        app.MapPrometheusScrapingEndpoint();
 
         return app;
     }

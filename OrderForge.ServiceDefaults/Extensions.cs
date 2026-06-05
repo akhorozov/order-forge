@@ -69,6 +69,7 @@ public static class Extensions
                     .AddMeter("OrderForge.ApiService")
                     .AddMeter("OrderForge.WorkerService");
             })
+            // DP-29: Distributed tracing
             .WithTracing(tracing =>
             {
                 tracing
@@ -76,9 +77,19 @@ public static class Extensions
                     {
                         opts.RecordException = true;
                     })
-                    .AddHttpClientInstrumentation()
-                    .AddEntityFrameworkCoreInstrumentation()
+                    .AddHttpClientInstrumentation(opts =>
+                    {
+                        // Surface HTTP client errors as span errors
+                        opts.RecordException = true;
+                    })
+                    .AddEntityFrameworkCoreInstrumentation(opts =>
+                    {
+                        // Capture SQL as db.statement -- safe, no credentials in queries
+                        opts.SetDbStatementForText = true;
+                        opts.SetDbStatementForStoredProcedure = true;
+                    })
                     .AddRedisInstrumentation()
+                    // Wildcard catches ActivitySources from both services
                     .AddSource("OrderForge.*");
             });
 

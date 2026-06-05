@@ -29,9 +29,8 @@ OrderForge/
 │   ├── tempo/
 │   ├── mimir/
 │   └── grafana/provisioning/
-├── infra/
-│   └── orderforge.bicep         # Azure Container Apps Bicep templates
-└── docker-compose.observability.yml
+└── infra/
+    └── orderforge.bicep         # Azure Container Apps Bicep templates
 ```
 
 ---
@@ -272,6 +271,14 @@ Post the plan and **wait for explicit approval** before writing any code. Do not
 - Use `transitionJiraIssue` to move the parent task to `In Progress`
 - Use `transitionJiraIssue` to move every subtask to `In Progress`
 
+**Create a feature branch** from `main` using the naming convention:
+```
+feature/<task-key-lowercase>-<short-slug>
+```
+Examples: `feature/dp-5-apiservice`, `feature/dp-7-database-layer`, `feature/dp-8-otel`
+
+All commits for this task go on this branch. Merge into `main` only after PR approval.
+
 ### 2. Subtask Commits
 
 Implement one subtask at a time. When a subtask is complete:
@@ -343,8 +350,4 @@ Rules:
 4. **Ask the user to review the PR** — say explicitly: "Please review the PR for `<task-key>`. Reply 'approved' when ready to merge."
 
 5. **Upon approval**, merge the PR into `main`:
-   - Use the GitHub MCP tool or `git merge` to merge the feature branch into `main`
-
-6. **After merging**, transition the Jira task and all its subtasks to **Done**:
-   - Use `transitionJiraIssue` to move every subtask to `Done`
-   - Use `transitionJiraIssue` to move the parent task to `Done`
+   - Use the GitHub MCP tool or `git merge`

@@ -1,0 +1,51 @@
+# DP-36: multitenancy_enabled=true enforces X-Scope-OrgID on all
+# remote_write calls (from Alloy) and queries (from Grafana).
+# All data lands in the "orderforge" tenant, matching the SRS requirement.
+multitenancy_enabled: true
+
+server:
+  http_listen_port: 9009
+  log_level: warn
+
+blocks_storage:
+  backend: filesystem
+  filesystem:
+    dir: /data/mimir/blocks
+  bucket_store:
+    sync_dir: /data/mimir/tsdb-sync
+
+compactor:
+  data_dir: /data/mimir/compactor
+  sharding_ring:
+    kvstore:
+      store: memberlist
+
+distributor:
+  ring:
+    instance_addr: 127.0.0.1
+    kvstore:
+      store: memberlist
+
+ingester:
+  ring:
+    instance_addr: 127.0.0.1
+    kvstore:
+      store: memberlist
+    replication_factor: 1
+
+ruler_storage:
+  backend: filesystem
+  filesystem:
+    dir: /data/mimir/rules
+
+store_gateway:
+  sharding_ring:
+    replication_factor: 1
+
+memberlist:
+  join_members: []
+
+limits:
+  max_global_series_per_user: 0
+  ingestion_rate: 0
+  retention_period: 2160h   # 90 days

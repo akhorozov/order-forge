@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "dgSpecHash": "PAgOyJMcK+s=",
+  "success": false,
+  "projectFilePath": "C:\\_code\\order-forge\\OrderForge.ServiceDefaults\\OrderForge.ServiceDefaults.csproj",
+  "expectedPackageFiles": [],
+  "logs": [
+    {
+      "code": "NU1015",
+      "level": "Error",
+      "message": "The following PackageReference item(s) do not have a version specified: Microsoft.Extensions.Http.Resilience, Microsoft.Extensions.ServiceDiscovery, OpenTelemetry.Exporter.OpenTelemetryProtocol, OpenTelemetry.Exporter.Prometheus.AspNetCore, OpenTelemetry.Extensions.Hosting, OpenTelemetry.Instrumentation.AspNetCore, OpenTelemetry.Instrumentation.EntityFrameworkCore, OpenTelemetry.Instrumentation.Http, OpenTelemetry.Instrumentation.Process, OpenTelemetry.Instrumentation.Runtime, OpenTelemetry.Instrumentation.StackExchangeRedis",
+      "projectPath": "C:\\_code\\order-forge\\OrderForge.ServiceDefaults\\OrderForge.ServiceDefaults.csproj",
+      "filePath": "C:\\_code\\order-forge\\OrderForge.ServiceDefaults\\OrderForge.ServiceDefaults.csproj",
+      "targetGraphs": []
+    }
+  ]
+}

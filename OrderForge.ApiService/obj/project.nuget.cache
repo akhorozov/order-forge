@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "dgSpecHash": "lkaM61VZi3w=",
+  "success": false,
+  "projectFilePath": "C:\\_code\\order-forge\\OrderForge.ApiService\\OrderForge.ApiService.csproj",
+  "expectedPackageFiles": [],
+  "logs": [
+    {
+      "code": "NU1015",
+      "level": "Error",
+      "message": "The following PackageReference item(s) do not have a version specified: Aspire.Npgsql.EntityFrameworkCore.PostgreSQL, Aspire.StackExchange.Redis, FluentValidation.AspNetCore, Microsoft.AspNetCore.OpenApi",
+      "projectPath": "C:\\_code\\order-forge\\OrderForge.ApiService\\OrderForge.ApiService.csproj",
+      "filePath": "C:\\_code\\order-forge\\OrderForge.ApiService\\OrderForge.ApiService.csproj",
+      "targetGraphs": []
+    }
+  ]
+}

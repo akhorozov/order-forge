@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "nuget": {
+      "command": "npx",
+      "args": ["-y", "@nuget/mcp-server"]
+    }
+  }
+}

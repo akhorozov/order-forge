@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="OrderForge.AppHost\OrderForge.AppHost.csproj" />
+  <Project Path="OrderForge.ApiService\OrderForge.ApiService.csproj" />
+  <Project Path="OrderForge.WorkerService\OrderForge.WorkerService.csproj" />
+  <Project Path="OrderForge.ServiceDefaults\OrderForge.ServiceDefaults.csproj" />
+</Solution>

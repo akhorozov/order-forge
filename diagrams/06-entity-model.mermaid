@@ -1,0 +1,32 @@
+erDiagram
+    ORDER {
+        uuid id PK
+        string customer_id FK
+        string region
+        string status
+        string customer_tier
+        decimal total_amount
+        timestamp created_at
+        timestamp updated_at
+        timestamp completed_at
+        boolean is_deleted
+    }
+
+    ORDER_ITEM {
+        uuid id PK
+        uuid order_id FK
+        string product_id
+        int quantity
+        decimal unit_price
+    }
+
+    CUSTOMER {
+        uuid id PK
+        string email
+        string tier
+        string region
+        timestamp created_at
+    }
+
+    ORDER ||--o{ ORDER_ITEM : contains
+    CUSTOMER ||--o{ ORDER : places

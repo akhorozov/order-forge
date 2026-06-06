@@ -1,0 +1,109 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// Grafana Alloy configuration for OrderForge
+// Receives OTLP signals → routes Logs→Loki, Traces→Tempo, Metrics→Mimir
+// ─────────────────────────────────────────────────────────────────────────────
+
+// ── OTLP Receiver ─────────────────────────────────────────────────────────────
+otelcol.receiver.otlp "default" {
+  grpc {
+    endpoint = "0.0.0.0:4317"
+  }
+  http {
+    endpoint = "0.0.0.0:4318"
+  }
+
+  output {
+    metrics = [otelcol.processor.batch.default.input]
+    logs    = [otelcol.processor.batch.default.input]
+    traces  = [otelcol.processor.batch.default.input]
+  }
+}
+
+// ── Batch Processor ───────────────────────────────────────────────────────────
+otelcol.processor.batch "default" {
+  timeout          = "5s"
+  send_batch_size  = 1000
+
+  output {
+    metrics = [otelcol.processor.attributes.add_env.input]
+    logs    = [otelcol.processor.attributes.add_env.input]
+    traces  = [otelcol.processor.attributes.add_env.input]
+  }
+}
+
+// ── Attributes Processor: enrich with deployment.environment label ─────────────
+otelcol.processor.attributes "add_env" {
+  action {
+    key    = "deployment.environment"
+    value  = env("DEPLOYMENT_ENV")
+    action = "upsert"
+  }
+
+  output {
+    metrics = [otelcol.exporter.prometheus.mimir.input]
+    logs    = [otelcol.exporter.loki.default.input]
+    traces  = [otelcol.exporter.otlp.tempo.input]
+  }
+}
+
+// ── Metrics Exporter → Mimir (remote_write) ───────────────────────────────────
+otelcol.exporter.prometheus "mimir" {
+  forward_to = [prometheus.remote_write.mimir.receiver]
+}
+
+prometheus.remote_write "mimir" {
+  endpoint {
+    url = "http://mimir:9009/api/v1/push"
+
+    headers = {
+      "X-Scope-OrgID" = "orderforge",
+    }
+  }
+
+  queue_config {
+    capacity             = 10000
+    max_shards           = 50
+    max_samples_per_send = 2000
+  }
+
+  wal {
+    truncate_frequency = "2h"
+    max_keepalive_time = "8h"
+  }
+}
+
+// ── Logs Exporter → Loki ──────────────────────────────────────────────────────
+otelcol.exporter.loki "default" {
+  forward_to = [loki.write.default.receiver]
+}
+
+loki.write "default" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+
+  external_labels = {
+    cluster = "local",
+  }
+}
+
+// ── Traces Exporter → Tempo ───────────────────────────────────────────────────
+otelcol.exporter.otlp "tempo" {
+  client {
+    endpoint = "http://tempo:4317"
+
+    tls {
+      insecure = true
+    }
+  }
+}
+
+// ── Alloy Self-monitoring ──────────────────────────────────────────────────────
+prometheus.exporter.self "alloy_metrics" {}
+
+prometheus.scrape "alloy_self" {
+  targets    = prometheus.exporter.self.alloy_metrics.targets
+  forward_to = [prometheus.remote_write.mimir.receiver]
+
+  scrape_interval = "15s"
+}

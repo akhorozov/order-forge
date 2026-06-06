@@ -1,0 +1,22 @@
+sequenceDiagram
+    participant C as Client
+    participant A as ApiService
+    participant R as Redis
+    participant DB as PostgreSQL
+    participant W as WorkerService
+    participant Al as Alloy
+
+    C->>+A: POST /orders
+    A->>R: GET cache:orders (miss)
+    R-->>A: null
+    A->>+DB: INSERT order
+    DB-->>-A: order_id
+    A->>R: SET cache:orders (TTL 60s)
+    A->>W: Enqueue(OrderCreatedEvent)
+    A-->>-C: 201 Created {orderId}
+
+    W->>+DB: UPDATE order SET status=Processing
+    DB-->>-W: ok
+    W->>Al: Emit span + metric order.processed
+
+    A->>Al: Emit trace span + log entry

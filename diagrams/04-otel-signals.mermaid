@@ -1,0 +1,30 @@
+graph LR
+    subgraph Services
+        API["ApiService"]
+        Worker["WorkerService"]
+    end
+
+    subgraph OTEL["OpenTelemetry SDK"]
+        Traces["Traces\n(ActivitySource)"]
+        Metrics["Metrics\n(IMeterFactory)"]
+        Logs["Logs\n(ILogger → OTEL)"]
+    end
+
+    subgraph Alloy["Grafana Alloy"]
+        OTLP_In["otelcol.receiver.otlp"]
+        Proc["otelcol.processor.batch\notelcol.processor.attributes"]
+        Log_Out["otelcol.exporter.loki"]
+        Trace_Out["otelcol.exporter.otlp (Tempo)"]
+        Metric_Out["otelcol.exporter.prometheus (Mimir)"]
+    end
+
+    API --> OTEL
+    Worker --> OTEL
+    Traces --> Alloy
+    Metrics --> Alloy
+    Logs --> Alloy
+
+    OTLP_In --> Proc
+    Proc --> Log_Out
+    Proc --> Trace_Out
+    Proc --> Metric_Out

@@ -1,0 +1,25 @@
+graph LR
+    subgraph Docker["Docker Compose (local) / Azure Container Apps (production)"]
+        direction TB
+        api["orderforge-api\n:8080"]
+        worker["orderforge-worker"]
+        pg["postgres:16\n:5432"]
+        redis["redis:7\n:6379"]
+        alloy["grafana/alloy\n:4317 (gRPC)\n:4318 (HTTP)"]
+        loki["grafana/loki\n:3100"]
+        tempo["grafana/tempo\n:3200"]
+        mimir["grafana/mimir\n:9009"]
+        grafana["grafana/grafana\n:3000"]
+    end
+
+    api --> pg
+    api --> redis
+    worker --> pg
+    api -->|OTLP| alloy
+    worker -->|OTLP| alloy
+    alloy --> loki
+    alloy --> tempo
+    alloy --> mimir
+    grafana --> loki
+    grafana --> tempo
+    grafana --> mimir

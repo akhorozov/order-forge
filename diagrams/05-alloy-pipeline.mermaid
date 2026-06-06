@@ -1,0 +1,15 @@
+flowchart TD
+    A["otelcol.receiver.otlp\n(gRPC :4317 / HTTP :4318)"]
+    B["otelcol.processor.batch\n(5s / 1000 items)"]
+    C["otelcol.processor.attributes\n(add deployment.environment)"]
+    D["otelcol.exporter.prometheus\n→ prometheus.remote_write → Mimir"]
+    E["otelcol.exporter.loki\n→ loki.write → Loki"]
+    F["otelcol.exporter.otlp\n→ Tempo gRPC"]
+    G["prometheus.exporter.self\n→ Alloy self-metrics → Mimir"]
+
+    A -->|all signals| B
+    B -->|all signals| C
+    C -->|metrics| D
+    C -->|logs| E
+    C -->|traces| F
+    G -->|self metrics| D

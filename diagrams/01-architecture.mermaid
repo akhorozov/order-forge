@@ -1,0 +1,43 @@
+graph TB
+    subgraph Client["Client Layer"]
+        HTTP["HTTP Client / Browser"]
+    end
+
+    subgraph Aspire["Aspire Solution"]
+        AppHost["AppHost Orchestrator"]
+        API["ApiService\n(ASP.NET Core)"]
+        Worker["WorkerService\n(.NET Worker)"]
+    end
+
+    subgraph Storage["Data Layer"]
+        PG["PostgreSQL\n(EF Core)"]
+        Redis["Redis Cache"]
+    end
+
+    subgraph Observability["Observability Stack"]
+        Alloy["Grafana Alloy\n(OTLP Collector)"]
+        Loki["Loki\n(Logs)"]
+        Tempo["Tempo\n(Traces)"]
+        Mimir["Mimir\n(Metrics)"]
+        Grafana["Grafana\n(Dashboards)"]
+    end
+
+    HTTP -->|REST / JSON| API
+    API -->|EF Core| PG
+    API -->|StackExchange.Redis| Redis
+    API -->|Publishes jobs| Worker
+    Worker -->|EF Core| PG
+
+    AppHost -.->|Orchestrates| API
+    AppHost -.->|Orchestrates| Worker
+
+    API -->|OTLP gRPC| Alloy
+    Worker -->|OTLP gRPC| Alloy
+
+    Alloy -->|Loki push API| Loki
+    Alloy -->|Tempo OTLP| Tempo
+    Alloy -->|Remote write| Mimir
+
+    Loki --> Grafana
+    Tempo --> Grafana
+    Mimir --> Grafana

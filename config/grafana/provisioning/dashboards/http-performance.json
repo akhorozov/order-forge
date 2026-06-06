@@ -1,0 +1,87 @@
+{
+  "title": "OrderForge — HTTP Performance",
+  "uid": "orderforge-http-perf",
+  "tags": ["orderforge", "http"],
+  "refresh": "30s",
+  "schemaVersion": 38,
+  "time": { "from": "now-1h", "to": "now" },
+  "timezone": "browser",
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "HTTP Request Rate (by route and status code)",
+      "gridPos": { "x": 0, "y": 0, "w": 24, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "mimir" },
+      "targets": [
+        {
+          "expr": "sum by (http_route, http_status_code) (\n  rate(http_server_request_duration_seconds_count{\n    service_name=\"apiservice\"\n  }[5m])\n)",
+          "legendFormat": "{{http_route}} {{http_status_code}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "color": { "mode": "palette-classic" },
+          "custom": { "lineWidth": 2 }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Latency Percentiles — P50 / P95 / P99 (by route)",
+      "gridPos": { "x": 0, "y": 8, "w": 24, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "mimir" },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50,\n  sum by (le, http_route) (\n    rate(http_server_request_duration_seconds_bucket{\n      service_name=\"apiservice\"\n    }[5m])\n  )\n)",
+          "legendFormat": "P50 {{http_route}}"
+        },
+        {
+          "expr": "histogram_quantile(0.95,\n  sum by (le, http_route) (\n    rate(http_server_request_duration_seconds_bucket{\n      service_name=\"apiservice\"\n    }[5m])\n  )\n)",
+          "legendFormat": "P95 {{http_route}}"
+        },
+        {
+          "expr": "histogram_quantile(0.99,\n  sum by (le, http_route) (\n    rate(http_server_request_duration_seconds_bucket{\n      service_name=\"apiservice\"\n    }[5m])\n  )\n)",
+          "legendFormat": "P99 {{http_route}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": { "mode": "palette-classic" },
+          "custom": { "lineWidth": 2 },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 0.2 },
+              { "color": "red", "value": 0.5 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "5xx Error Rate by Route",
+      "gridPos": { "x": 0, "y": 16, "w": 24, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "mimir" },
+      "targets": [
+        {
+          "expr": "sum by (http_route) (\n  rate(http_server_request_duration_seconds_count{\n    service_name=\"apiservice\",\n    http_status_code=~\"5..\"\n  }[5m])\n)\n/\nsum by (http_route) (\n  rate(http_server_request_duration_seconds_count{\n    service_name=\"apiservice\"\n  }[5m])\n)",
+          "legendFormat": "5xx {{http_route}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "color": { "mode": "fixed", "fixedColor": "red" },
+          "custom": { "lineWidth": 2 }
+        }
+      }
+    }
+  ]
+}
